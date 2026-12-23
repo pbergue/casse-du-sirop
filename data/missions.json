@@ -1,0 +1,182 @@
+[
+  {
+    "id": 1,
+    "cible": null,
+    "texte": "Fais dire « tabarnak » à quelqu'un sans le dire toi-même."
+  },
+  {
+    "id": 2,
+    "cible": null,
+    "texte": "Fais trinquer trois personnes « au caribou »."
+  },
+  {
+    "id": 3,
+    "cible": null,
+    "texte": "Convaincs quelqu'un que le castor est le seul animal officiel protégé par la police montée."
+  },
+  {
+    "id": 4,
+    "cible": null,
+    "texte": "Fais imiter le cri de l'orignal à un adulte."
+  },
+  {
+    "id": 5,
+    "cible": null,
+    "texte": "Place le mot « orignal » dans trois conversations différentes."
+  },
+  {
+    "id": 6,
+    "cible": null,
+    "texte": "Échange un vêtement ou un accessoire avec quelqu'un pendant 10 minutes."
+  },
+  {
+    "id": 7,
+    "cible": null,
+    "texte": "Lance un « Ô Canada » repris par au moins deux personnes."
+  },
+  {
+    "id": 8,
+    "cible": null,
+    "texte": "Fais croire à quelqu'un qu'il fait plus froid ici qu'à Montréal."
+  },
+  {
+    "id": 9,
+    "cible": null,
+    "texte": "Fais deviner à quelqu'un une province canadienne uniquement en mimant."
+  },
+  {
+    "id": 10,
+    "cible": null,
+    "texte": "Fais dire « c'est ben correct » à quelqu'un."
+  },
+  {
+    "id": 11,
+    "cible": null,
+    "texte": "Fais rire un enfant avec une imitation d'ours."
+  },
+  {
+    "id": 12,
+    "cible": null,
+    "texte": "Fais chercher à quelqu'un un objet qui n'existe pas."
+  },
+  {
+    "id": 13,
+    "cible": null,
+    "texte": "Invente une tradition canadienne et fais-la pratiquer par quelqu'un."
+  },
+  {
+    "id": 14,
+    "cible": null,
+    "texte": "Fais accuser une personne du vol devant au moins trois témoins, sans l'accuser toi-même."
+  },
+  {
+    "id": 15,
+    "cible": null,
+    "texte": "Glisse un objet dans la poche ou la capuche de quelqu'un sans te faire prendre."
+  },
+  {
+    "id": 16,
+    "cible": null,
+    "texte": "Fais chanter à quelqu'un un refrain de Céline Dion."
+  },
+  {
+    "id": 17,
+    "cible": null,
+    "texte": "Fais prononcer « Saskatchewan » à trois personnes différentes."
+  },
+  {
+    "id": 18,
+    "cible": null,
+    "texte": "Appelle quelqu'un « mon p'tit caribou » trois fois sans qu'il réagisse."
+  },
+  {
+    "id": 101,
+    "cible": 1,
+    "texte": "Fais vanter Noirmoutier à Tensou comme si elle parlait à des touristes canadiens."
+  },
+  {
+    "id": 102,
+    "cible": 2,
+    "texte": "Obtiens de Bag son avis de menuisier sur un meuble ou une porte de la maison."
+  },
+  {
+    "id": 103,
+    "cible": 3,
+    "texte": "Fais dessiner à TT une cabane, un igloo ou un castor."
+  },
+  {
+    "id": 104,
+    "cible": 4,
+    "texte": "Fais trouver à Quitou trois défauts de finition dans la maison."
+  },
+  {
+    "id": 105,
+    "cible": 5,
+    "texte": "Demande à Maud comment débarrasser la table plus vite, puis fais appliquer son conseil."
+  },
+  {
+    "id": 106,
+    "cible": 6,
+    "texte": "Fais calculer à Wem quelque chose d'absurde, comme le budget sirop d'un ours."
+  },
+  {
+    "id": 107,
+    "cible": 7,
+    "texte": "Obtiens d'Arthur un pitch de 30 secondes pour vendre du sirop d'érable à des investisseurs."
+  },
+  {
+    "id": 108,
+    "cible": 8,
+    "texte": "Demande à Matboz si on peut déposer « tabarnak » comme marque, et obtiens une réponse argumentée."
+  },
+  {
+    "id": 109,
+    "cible": 9,
+    "texte": "Fais réarranger à Alex une table ou un coin de la pièce pour que ce soit plus chic."
+  },
+  {
+    "id": 110,
+    "cible": 10,
+    "texte": "Obtiens de Fanny une critique sincère d'une étiquette ou d'un logo trouvé dans la cuisine."
+  },
+  {
+    "id": 111,
+    "cible": 11,
+    "texte": "Signale à Pierre un bug qui n'existe pas, et fais-lui vérifier son téléphone."
+  },
+  {
+    "id": 112,
+    "cible": 12,
+    "texte": "Décris à Claire des travaux imaginaires et obtiens qu'elle te conseille un artisan."
+  },
+  {
+    "id": 113,
+    "cible": 13,
+    "texte": "Fais prononcer à Mathilde une phrase imprononçable, trois fois de suite."
+  },
+  {
+    "id": 114,
+    "cible": 14,
+    "texte": "Obtiens de Victor un étirement, et fais-le avec au moins une autre personne."
+  },
+  {
+    "id": 115,
+    "cible": 15,
+    "texte": "Fais décrire à Paul l'odeur d'un objet banal comme si c'était un grand parfum."
+  },
+  {
+    "id": 116,
+    "cible": 16,
+    "texte": "Fais plaider Charlotte pour défendre quelqu'un accusé d'un crime ridicule."
+  },
+  {
+    "id": 117,
+    "cible": 17,
+    "texte": "Demande à Camille si l'apéro compte comme du temps de travail, et obtiens une réponse argumentée."
+  },
+  {
+    "id": 118,
+    "cible": 18,
+    "texte": "Obtiens de Seb un compte à rebours complet, de 10 à 0, avant une action banale."
+  }
+]
