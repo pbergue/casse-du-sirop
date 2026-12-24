@@ -3,7 +3,7 @@ import { randomInt } from 'node:crypto'
 import { db } from './db'
 import missions from '@/data/missions.json'
 import {
-  DERNIER_FAUSSABLE, ETAPES, VISUELS, EQUIPES, GOUTER, INDICES, PROCES, VERDICT, enjeu, indicesPrives, indicesPublics, melanger, points,
+  DERNIER_FAUSSABLE, ETAPES, VISUELS, EQUIPES, GOUTER, INDICES, PROCES, VERDICT, deroule, enjeu, indicesPrives, indicesPublics, melanger, points,
   premierIndiceCache, valeurIndice, verdict, type Attribut, type Attributs, type Equipe,
 } from './regles'
 
@@ -12,7 +12,7 @@ type Jeu = {
   voleur: number | null; complice: number | null; faux: number | null
 }
 type Joueur = {
-  numero: number; prenom: string; equipe: Equipe; conjoint: string; metier: string; alibi: string
+  numero: number; prenom: string; equipe: Equipe; conjoint: string; alibi: string
   attributs: Attributs; accusation: number | null; accusation_etape: number | null; vote: number | null
 }
 export class Refus extends Error {}
@@ -23,7 +23,7 @@ export async function etatJoueur(token: string) {
   const [[moi], [jeu], joueurs] = await Promise.all([
     sql<{ numero: number }[]>`select numero from joueurs where token = ${token}`,
     sql<Jeu[]>`select etape, gagnants, ordre, verification, voleur, complice, faux from jeu where id = 1`,
-    sql<Joueur[]>`select numero, prenom, equipe, conjoint, metier, alibi, attributs, accusation, accusation_etape, vote from joueurs order by numero`,
+    sql<Joueur[]>`select numero, prenom, equipe, conjoint, alibi, attributs, accusation, accusation_etape, vote from joueurs order by numero`,
   ])
   if (!moi || !jeu) return null
   const vus = (await sql<{ position: number }[]>`select position from apercus where joueur = ${moi.numero}`).map(v => v.position)
@@ -54,8 +54,7 @@ export async function etatJoueur(token: string) {
 
   return {
     etape,
-    derniere: ETAPES[etape] ? { nom: ETAPES[etape].nom, gagnant: jeu.gagnants[etape] ?? null } : null,
-    prochaine: ETAPES[etape + 1] ? { nom: ETAPES[etape + 1].nom, quand: ETAPES[etape + 1].quand } : null,
+    ...deroule(etape, jeu.gagnants),
     moi: { numero: j.numero, prenom: j.prenom, equipe: j.equipe },
     role,
     partenaire: role === 'voleur' ? par(jeu.complice!).prenom : role === 'complice' ? voleur!.prenom : null,
@@ -67,8 +66,8 @@ export async function etatJoueur(token: string) {
     },
     indices,
     // Les traits à retrouver sur la Cène ne sont jamais envoyés au téléphone.
-    suspects: joueurs.map(({ numero, prenom, equipe, metier, alibi, attributs: a }) => ({
-      numero, prenom, equipe, metier, alibi, femme: a.femme,
+    suspects: joueurs.map(({ numero, prenom, equipe, alibi, attributs: a }) => ({
+      numero, prenom, equipe, alibi, femme: a.femme,
       bottes_boueuses: a.bottes_boueuses, doigts_collants: a.doigts_collants, cle_cabane: a.cle_cabane,
     })),
     tableauOuvert: lance && etape >= PROCES,
@@ -148,15 +147,20 @@ export async function agirJoueur(token: string, corps: Record<string, unknown>) 
 /** La vue de l'arbitre ne contient jamais voleur, complice ni faux : il joue aussi. */
 export async function etatAdmin() {
   const sql = db()
-  const [[jeu], [n]] = await Promise.all([
+  const [[jeu], [n], vus] = await Promise.all([
     sql<Pick<Jeu, 'etape' | 'gagnants' | 'verification'>[]>`select etape, gagnants, verification from jeu where id = 1`,
     sql<{ accusations: number; votes: number }[]>`select count(accusation)::int as accusations, count(vote)::int as votes from joueurs`,
+    sql<{ position: number; numero: number; prenom: string }[]>`
+      select a.position, j.numero, j.prenom from apercus a join joueurs j on j.numero = a.joueur order by a.position, j.numero`,
   ])
   if (!jeu) throw new Error('Base vide : lance npm run db:init')
+  const envoyes = [...indicesPublics(jeu.etape), ...indicesPrives(jeu.etape).map(i => i.position)]
   return {
     ...jeu, accusations: n.accusations, votes: n.votes,
-    etapes: ETAPES.map(({ nom, quand, epreuve }) => ({ nom, quand, epreuve: !!epreuve })), equipes: EQUIPES,
+    etapes: ETAPES.map(({ nom, epreuve }) => ({ nom, epreuve: !!epreuve })), equipes: EQUIPES,
     verifiables: jeu.etape >= GOUTER && jeu.etape < VERDICT && !jeu.verification ? indicesPublics(jeu.etape) : [],
+    // À partir du procès, le tableau est affiché en permanence : il n'y a plus rien à redonner.
+    apercus: jeu.etape >= PROCES ? [] : vus.filter(v => envoyes.includes(v.position)),
   }
 }
 export type EtatAdmin = Awaited<ReturnType<typeof etatAdmin>>
@@ -168,24 +172,36 @@ export async function agirAdmin(corps: Record<string, unknown>) {
     // Protège d'un double appui ou de deux écrans d'arbitre ouverts.
     if (corps.etape !== jeu.etape) throw new Refus("L'étape a déjà changé. L'écran vient d'être mis à jour.")
 
-    if (corps.action === 'valider') {
-      const suivante = jeu.etape + 1
+    const suivante = jeu.etape + 1
+    if (corps.action === 'gagnant') {
+      // Enregistre la victoire sans rien envoyer. Corrigeable tant que les indices ne sont pas partis.
+      if (jeu.etape < 0 || !ETAPES[suivante]?.epreuve) throw new Refus('Aucune épreuve en cours.')
+      if (!EQUIPES.includes(corps.gagnant as Equipe)) throw new Refus("Choisis l'équipe gagnante.")
+      jeu.gagnants[suivante] = corps.gagnant as Equipe
+      await sql`update jeu set gagnants = ${sql.json(jeu.gagnants)} where id = 1`
+    } else if (corps.action === 'valider') {
       if (suivante > VERDICT) throw new Refus('La partie est terminée.')
       if (suivante === 0) await tirer(sql)
-      if (ETAPES[suivante].epreuve) {
-        if (!EQUIPES.includes(corps.gagnant as Equipe)) throw new Refus("Choisis l'équipe gagnante.")
-        jeu.gagnants[suivante] = corps.gagnant as Equipe
-      }
-      await sql`update jeu set etape = ${suivante}, gagnants = ${sql.json(jeu.gagnants)} where id = 1`
+      if (ETAPES[suivante].epreuve && !jeu.gagnants[suivante]) throw new Refus("Valide d'abord l'équipe gagnante.")
+      await sql`update jeu set etape = ${suivante} where id = 1`
+    } else if (corps.action === 'annulerVictoire') {
+      if (!jeu.gagnants[suivante]) throw new Refus('Il n’y a pas de victoire à annuler.')
+      delete jeu.gagnants[suivante]
+      await sql`update jeu set gagnants = ${sql.json(jeu.gagnants)} where id = 1`
     } else if (corps.action === 'revenir') {
       if (jeu.etape < 1) throw new Refus('Il n’y a pas d’étape à annuler.')
-      delete jeu.gagnants[jeu.etape]
-      await sql`update jeu set etape = ${jeu.etape - 1}, gagnants = ${sql.json(jeu.gagnants)},
+      if (jeu.gagnants[suivante]) throw new Refus('Annule d’abord la victoire en attente.')
+      // La victoire reste enregistrée : l'arbitre peut la corriger, ou renvoyer les indices.
+      await sql`update jeu set etape = ${jeu.etape - 1},
         verification = ${jeu.etape - 1 < GOUTER ? null : jeu.verification} where id = 1`
     } else if (corps.action === 'verifier') {
       const p = entier(corps.position, 1, 9)
       if (jeu.etape < GOUTER || jeu.verification || !indicesPublics(jeu.etape).includes(p)) throw new Refus('Vérification impossible.')
       await sql`update jeu set verification = ${p} where id = 1`
+    } else if (corps.action === 'redonner') {
+      const p = entier(corps.position, 1, 9)
+      const n = corps.numero === null ? null : entier(corps.numero, 1, 18)
+      await sql`delete from apercus where position = ${p} ${n === null ? sql`` : sql`and joueur = ${n}`}`
     } else if (corps.action === 'recommencer') {
       await sql`delete from missions_joueurs`
       await sql`delete from apercus`

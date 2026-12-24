@@ -25,8 +25,10 @@ Un projet Supabase gratuit est mis en pause après une semaine de faible activit
 
 ## Pendant le week-end
 
-- Vendredi à l'apéro : « Lancer la partie » tire les rôles et les missions, et publie l'indice 1.
-- Après chaque épreuve : choisis l'équipe gagnante et valide.
+- À l'apéro : « Lancer la partie » tire les rôles et les missions, et publie l'indice 1.
+- Après chaque épreuve, en deux temps : valide l'équipe gagnante, puis « Envoyer les indices » quand tu veux. Entre les deux, les joueurs voient la victoire mais pas les indices.
+- Pour corriger : « Annuler » retire d'abord la victoire en attente, sinon la dernière étape envoyée. La victoire reste alors enregistrée et modifiable. Les téléphones suivent en quelques secondes.
+- « Redonner les 10 secondes » : rend l'aperçu du tableau pour un indice déjà regardé, à un joueur ou à tous.
 - Au goûter : l'inspecteur choisit l'indice à vérifier.
 - Au procès : chacun vote sur son téléphone. La page de l'arbitre compte les votes reçus.
 - Après le procès : « Révéler le verdict ».
@@ -35,7 +37,7 @@ Un projet Supabase gratuit est mis en pause après une semaine de faible activit
 
 ## Le tableau de la Cène
 
-- Chaque indice visuel donne un seul aperçu de 10 secondes par joueur. La durée est `DUREE_APERCU` dans `lib/regles.ts`.
+- Chaque indice visuel donne un seul aperçu de 10 secondes par joueur, sauf si l'arbitre le redonne. La durée est `DUREE_APERCU` dans `lib/regles.ts`.
 - Les images sont dans `prive/`, jamais dans `public/` : sinon leur adresse suffirait pour les revoir.
 - Le tableau est affiché en permanence à partir du procès.
 
@@ -47,5 +49,5 @@ Un projet Supabase gratuit est mis en pause après une semaine de faible activit
 
 - `lib/regles.ts` : étapes, textes des indices, points. `npm test` vérifie que l'enquête reste soluble.
 - `data/missions.json` : 18 missions générales et 18 qui visent quelqu'un (`cible` = numéro du suspect). Garde ces deux nombres. Ne les relis pas si tu joues.
-- `metier` et `alibi` dans `data/suspects.json` : ils s'affichent dans l'app. N'y mentionne aucun trait à retrouver sur la Cène.
+- `alibi` dans `data/suspects.json` : il s'affiche dans l'app. N'y mentionne aucun trait à retrouver sur la Cène.
 - `data/suspects.json` : ne change aucun attribut sans relancer `npm test`. Relance ensuite `npm run db:init`.

@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { ETAPES, INDICES, bilan, enjeu, indicesPrives, indicesPublics, points, premierIndiceCache, valeurIndice, verdict, type Attribut, type Attributs } from '../lib/regles.ts'
+import { ETAPES, INDICES, bilan, deroule, enjeu, indicesPrives, indicesPublics, points, premierIndiceCache, valeurIndice, verdict, type Attribut, type Attributs } from '../lib/regles.ts'
 
 const { suspects } = JSON.parse(readFileSync(new URL('../data/suspects.json', import.meta.url), 'utf8')) as { suspects: (Attributs & { numero: number })[] }
 const ordre = Object.keys(INDICES) as Attribut[]
@@ -17,6 +17,19 @@ test('avec les 9 indices, un seul suspect reste possible même si un indice est 
 test('chaque indice est publié une fois, et un indice privé finit par devenir public', () => {
   assert.deepEqual(indicesPublics(ETAPES.length - 1), [1, 2, 3, 4, 5, 6, 7, 8, 9])
   assert.deepEqual(ETAPES.map((_, i) => indicesPublics(i).length), [1, 2, 4, 5, 6, 7, 8, 8, 9])
+})
+
+test('une épreuve gagnée quitte la suite, même avant l’envoi de ses indices', () => {
+  const noms = (etape: number, g: Parameters<typeof deroule>[1]) => {
+    const d = deroule(etape, g)
+    return [d.passees.map(p => p.nom), d.prochaine]
+  }
+  assert.deepEqual(noms(-1, {}), [[], "L'apéro du vol"])
+  assert.deepEqual(noms(0, {}), [["L'apéro du vol"], 'Le Trappeur'])
+  assert.deepEqual(noms(0, { 1: 'Castors' }), [["L'apéro du vol", 'Le Trappeur'], 'La Vigie'])
+  assert.deepEqual(noms(1, { 1: 'Castors' }), [["L'apéro du vol", 'Le Trappeur'], 'La Vigie'])
+  assert.deepEqual(deroule(0, { 1: 'Castors' }).passees[1], { nom: 'Le Trappeur', gagnant: 'Castors', enAttente: true })
+  assert.equal(deroule(ETAPES.length - 1, {}).prochaine, null)
 })
 
 test('le voleur ne peut fausser que des indices que personne n’a lus', () => {

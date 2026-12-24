@@ -74,6 +74,8 @@ function Enquete({ e, agir, occupe, token, notes, noter }: PropsNotes) {
   const [ouvert, setOuvert] = useState<number | null>(null)
   const fermer = useCallback(() => { setOuvert(apercu); setApercu(null) }, [apercu])
   const regarde = e.indices.find(i => i.position === apercu)
+  // Indice retiré par l'arbitre pendant l'aperçu : il ne doit pas se rouvrir tout seul au prochain envoi.
+  useEffect(() => { if (apercu !== null && !regarde) setApercu(null) }, [apercu, regarde])
   if (e.etape < 0) return (
     <section>
       <h1>Rien à signaler, pour l’instant</h1>
@@ -116,10 +118,22 @@ function Enquete({ e, agir, occupe, token, notes, noter }: PropsNotes) {
         </ol>
       </section>
       {regarde && <Apercu token={token} position={regarde.position} texte={regarde.texte} agir={agir} fermer={fermer} />}
+      {e.prochaine && (
+        <section className="suite">
+          <h2>La suite</h2>
+          <p>{e.prochaine}</p>
+        </section>
+      )}
       <section>
-        <h2>La suite</h2>
-        {e.derniere?.gagnant && <p>{e.derniere.nom} : victoire des {e.derniere.gagnant}.</p>}
-        {e.prochaine && <p>{e.prochaine.nom}, {e.prochaine.quand.toLowerCase()}.</p>}
+        <h2>Déjà passé</h2>
+        <ol className="passe">
+          {e.passees.map(s => (
+            <li key={s.nom}>
+              <span>{s.nom}</span>
+              {s.gagnant && <span>Victoire des {s.gagnant}{s.enAttente && <small>Indices à venir</small>}</span>}
+            </li>
+          ))}
+        </ol>
       </section>
       {e.tableauOuvert && <Tableau token={token} />}
     </>
@@ -249,13 +263,25 @@ function Suspects({ e, notes }: { e: EtatJoueur; notes: Notes }) {
       <ul className="suspects">
         {liste.map(s => (
           <li key={s.numero} data-ecarte={s.innocent || undefined}>
-            <div className="entete"><Portrait n={s.numero} /><div><h2>{s.prenom}</h2><p>{s.metier}</p></div></div>
-            <p className="alibi">{s.alibi}</p>
-            <p className="bilan">{s.innocent ? 'Hors de cause d’après tes notes. ' : ''}{s.contre.length ? `Contredit ${s.contre.length > 1 ? 'les indices' : 'l’indice'} ${s.contre.join(', ')}.` : 'Aucune contradiction notée.'}</p>
-            <ul className="traits">
-              <li>{s.femme ? 'Femme' : 'Homme'}</li>
-              {RELEVES.map(([k, nom]) => <li key={k} data-oui={s[k] || undefined}>{nom} : {s[k] ? 'oui' : 'non'}</li>)}
-            </ul>
+            <div className="entete">
+              <Portrait n={s.numero} />
+              <div><h2>{s.prenom}</h2><p>{s.femme ? 'Femme' : 'Homme'}</p>{s.innocent && <p className="statut">Hors de cause</p>}</div>
+            </div>
+            {!s.innocent && (
+              <>
+                <div className="partie"><h3>Alibi</h3><p>{s.alibi}</p></div>
+                <div className="partie">
+                  <h3>Relevés</h3>
+                  <dl className="traits">
+                    {RELEVES.map(([k, nom]) => <div key={k} data-oui={s[k] || undefined}><dt>{nom}</dt><dd>{s[k] ? 'Oui' : 'Non'}</dd></div>)}
+                  </dl>
+                </div>
+              </>
+            )}
+            <div className="partie notes" data-contre={s.contre.length > 0 || undefined}>
+              <h3>Tes notes</h3>
+              <p>{s.contre.length ? `Contredit ${s.contre.length > 1 ? 'les indices' : 'l’indice'} ${s.contre.join(', ')}.` : 'Aucune contradiction notée.'}</p>
+            </div>
           </li>
         ))}
       </ul>

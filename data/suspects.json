@@ -26,7 +26,6 @@
       "cle_cabane": false,
       "equipe": "Castors",
       "conjoint": "Bag",
-      "metier": "Communication à l'office de tourisme de Noirmoutier",
       "alibi": "Rédigeait un communiqué : « Le sirop va très bien ». Une heure avant le vol."
     },
     {
@@ -44,7 +43,6 @@
       "cle_cabane": false,
       "equipe": "Caribous",
       "conjoint": "Tensou",
-      "metier": "Menuisier à Noirmoutier",
       "alibi": "Jure que le placard à sirop fermait parfaitement. C'est lui qui l'a posé."
     },
     {
@@ -62,7 +60,6 @@
       "cle_cabane": true,
       "equipe": "Caribous",
       "conjoint": "Quitou",
-      "metier": "Architecte, côté conception",
       "alibi": "Dessinait les plans de la cabane. Le passage secret est « purement décoratif »."
     },
     {
@@ -80,7 +77,6 @@
       "cle_cabane": true,
       "equipe": "Castors",
       "conjoint": "TT",
-      "metier": "Architecte, côté chantier",
       "alibi": "Faisait sa visite de chantier. Première réserve au compte rendu : « sirop manquant »."
     },
     {
@@ -98,7 +94,6 @@
       "cle_cabane": true,
       "equipe": "Grizzlys",
       "conjoint": "Wem",
-      "metier": "Fondatrice d'un logiciel pour les avions au sol",
       "alibi": "A chronométré l'escale du sirop : arrivé à 19h, reparti à 19h04. Elle trouve ça améliorable."
     },
     {
@@ -116,7 +111,6 @@
       "cle_cabane": false,
       "equipe": "Caribous",
       "conjoint": "Maud",
-      "metier": "Finance et comptabilité",
       "alibi": "Affirme que les comptes du sirop sont justes. À un tonneau près."
     },
     {
@@ -134,7 +128,6 @@
       "cle_cabane": false,
       "equipe": "Grizzlys",
       "conjoint": "Matboz",
-      "metier": "Entrepreneur dans la santé",
       "alibi": "Préparait une levée de fonds. N'a pas précisé des fonds de quoi."
     },
     {
@@ -152,7 +145,6 @@
       "cle_cabane": false,
       "equipe": "Caribous",
       "conjoint": "Arthur",
-      "metier": "Avocate en nouvelles technologies et propriété intellectuelle",
       "alibi": "Le sirop n'a pas été volé. Il a été « réutilisé sans licence »."
     },
     {
@@ -170,7 +162,6 @@
       "cle_cabane": false,
       "equipe": "Castors",
       "conjoint": "Fanny",
-      "metier": "Retail designer pour des marques de luxe",
       "alibi": "Montait un showroom de sirop haut de gamme. Le produit d'exposition a disparu."
     },
     {
@@ -188,7 +179,6 @@
       "cle_cabane": true,
       "equipe": "Grizzlys",
       "conjoint": "Alex",
-      "metier": "Designeuse en freelance",
       "alibi": "Refaisait l'étiquette du sirop. A livré la V12 finale, mais pas la bouteille."
     },
     {
@@ -206,7 +196,6 @@
       "cle_cabane": false,
       "equipe": "Castors",
       "conjoint": "Claire",
-      "metier": "Développeur et chef de projet web",
       "alibi": "Ne comprend pas le problème : sur sa machine, le sirop est toujours là."
     },
     {
@@ -224,7 +213,6 @@
       "cle_cabane": false,
       "equipe": "Caribous",
       "conjoint": "Pierre",
-      "metier": "Assistante à maîtrise d'ouvrage",
       "alibi": "Connaît quelqu'un pour ouvrir une réserve de sirop. Et quelqu'un d'autre pour la refermer."
     },
     {
@@ -242,7 +230,6 @@
       "cle_cabane": false,
       "equipe": "Caribous",
       "conjoint": "Victor",
-      "metier": "Orthophoniste",
       "alibi": "Faisait répéter « sirop d'érable » aux enfants. Ils en savent beaucoup trop."
     },
     {
@@ -260,7 +247,6 @@
       "cle_cabane": true,
       "equipe": "Grizzlys",
       "conjoint": "Mathilde",
-      "metier": "Kiné du sport",
       "alibi": "Soignait un mal de dos. Quelqu'un avait porté un tonneau trop lourd."
     },
     {
@@ -278,7 +264,6 @@
       "cle_cabane": true,
       "equipe": "Grizzlys",
       "conjoint": "Charlotte",
-      "metier": "Parfumeur et écrivain",
       "alibi": "Reconnaît l'odeur du sirop à cinquante mètres. Invente aussi très bien les histoires."
     },
     {
@@ -296,7 +281,6 @@
       "cle_cabane": true,
       "equipe": "Castors",
       "conjoint": "Paul",
-      "metier": "Avocate",
       "alibi": "Refuse de parler sans son avocate. Son avocate, c'est elle."
     },
     {
@@ -314,7 +298,6 @@
       "cle_cabane": true,
       "equipe": "Grizzlys",
       "conjoint": "Seb",
-      "metier": "Juriste en droit social",
       "alibi": "Était en repos compensateur. Peut le prouver, article par article."
     },
     {
@@ -332,7 +315,6 @@
       "cle_cabane": true,
       "equipe": "Castors",
       "conjoint": "Camille Gands",
-      "metier": "Outillage pour le spatial",
       "alibi": "Selon lui, le sirop n'est plus sur Terre. Décollage nominal."
     }
   ]

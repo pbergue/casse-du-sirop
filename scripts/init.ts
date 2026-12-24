@@ -14,10 +14,10 @@ await sql`insert into jeu (id) values (1) on conflict do nothing`
 for (const s of suspects) {
   const a = Object.fromEntries(attributs.map((k: string) => [k, s[k]]))
   await sql`
-    insert into joueurs (numero, prenom, equipe, conjoint, description, metier, alibi, attributs, token)
-    values (${s.numero}, ${s.prenom}, ${s.equipe}, ${s.conjoint}, ${s.description}, ${s.metier}, ${s.alibi}, ${sql.json(a)}, ${randomBytes(12).toString('base64url')})
+    insert into joueurs (numero, prenom, equipe, conjoint, description, alibi, attributs, token)
+    values (${s.numero}, ${s.prenom}, ${s.equipe}, ${s.conjoint}, ${s.description}, ${s.alibi}, ${sql.json(a)}, ${randomBytes(12).toString('base64url')})
     on conflict (numero) do update set prenom = excluded.prenom, equipe = excluded.equipe,
-      conjoint = excluded.conjoint, description = excluded.description, metier = excluded.metier, alibi = excluded.alibi, attributs = excluded.attributs`
+      conjoint = excluded.conjoint, description = excluded.description, alibi = excluded.alibi, attributs = excluded.attributs`
 }
 console.log(`${suspects.length} joueurs prêts. Lance "npm run dev" puis ouvre /admin.`)
 await sql.end()

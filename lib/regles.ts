@@ -23,19 +23,19 @@ export const DUREE_APERCU = 10
 /** Indices à vérifier sur la Cène. Femme ou homme n'y est pas : tout le monde se connaît. */
 export const VISUELS: Attribut[] = ['cote_gauche', 'debout', 'accessoire_cou', 'couvre_chef', 'bouche_ouverte']
 
-export type Etape = { nom: string; quand: string; epreuve?: true; publics: number[]; prive?: number }
+export type Etape = { nom: string; epreuve?: true; publics: number[]; prive?: number }
 // jeu.etape = dernière étape terminée. -1 : partie pas encore lancée.
 // Un indice privé est réservé à l'équipe gagnante, puis devient public à une étape suivante.
 export const ETAPES: Etape[] = [
-  { nom: "L'apéro du vol", quand: 'Vendredi soir', publics: [1] },
-  { nom: 'Le Trappeur', quand: '10h30', epreuve: true, publics: [2], prive: 3 },
-  { nom: 'La Vigie', quand: '11h30', epreuve: true, publics: [3, 4], prive: 5 },
-  { nom: 'Le déjeuner', quand: '12h30', publics: [5] },
-  { nom: 'Le Slapshot', quand: '14h', epreuve: true, publics: [6], prive: 7 },
-  { nom: 'La Cache', quand: '15h', epreuve: true, publics: [7], prive: 8 },
-  { nom: 'Le goûter', quand: '16h30', publics: [8] },
-  { nom: 'Le procès', quand: '18h30', publics: [] },
-  { nom: 'Le verdict', quand: 'Après le procès', publics: [9] },
+  { nom: "L'apéro du vol", publics: [1] },
+  { nom: 'Le Trappeur', epreuve: true, publics: [2], prive: 3 },
+  { nom: 'La Vigie', epreuve: true, publics: [3, 4], prive: 5 },
+  { nom: 'Le déjeuner', publics: [5] },
+  { nom: 'Le Slapshot', epreuve: true, publics: [6], prive: 7 },
+  { nom: 'La Cache', epreuve: true, publics: [7], prive: 8 },
+  { nom: 'Le goûter', publics: [8] },
+  { nom: 'Le procès', publics: [] },
+  { nom: 'Le verdict', publics: [9] },
 ]
 export const DEJEUNER = 3
 export const GOUTER = 6
@@ -45,6 +45,18 @@ export const VERDICT = 8
 export const DERNIER_FAUSSABLE = 8
 
 export const indicesPublics = (etape: number) => ETAPES.slice(0, etape + 1).flatMap(e => e.publics)
+
+/**
+ * Sépare ce qui est joué de ce qui reste. Une épreuve gagnée est déjà passée, même si l'arbitre n'a pas encore envoyé ses indices.
+ */
+export function deroule(etape: number, gagnants: Record<string, Equipe>) {
+  const enAttente = etape >= 0 && !!gagnants[etape + 1]
+  const jouees = etape + 1 + (enAttente ? 1 : 0)
+  return {
+    passees: ETAPES.slice(0, jouees).map((e, i) => ({ nom: e.nom, gagnant: gagnants[i] ?? null, enAttente: i > etape })),
+    prochaine: ETAPES[jouees]?.nom ?? null,
+  }
+}
 
 /** Indices encore réservés à l'équipe qui a gagné l'épreuve `gagneA`. */
 export const indicesPrives = (etape: number) => {

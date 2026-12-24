@@ -10,7 +10,6 @@ create table if not exists joueurs (
   accusation_etape int
 );
 
-alter table joueurs add column if not exists metier text not null default '';
 alter table joueurs add column if not exists alibi text not null default '';
 -- accusation : pari secret et définitif, avant le procès. vote : vote du procès, modifiable jusqu'au verdict.
 alter table joueurs add column if not exists vote int references joueurs(numero);
