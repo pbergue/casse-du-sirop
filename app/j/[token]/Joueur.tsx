@@ -140,6 +140,8 @@ function Enquete({ e, agir, occupe, token, notes, noter }: PropsNotes) {
   )
 }
 
+const PAYSAGE = '(orientation: landscape)'
+
 /** Visible en permanence à partir du procès, comme l'affiche A3. */
 function Tableau({ token }: { token: string }) {
   const url = `/api/joueur/${token}/image`
@@ -147,19 +149,30 @@ function Tableau({ token }: { token: string }) {
     <a className="tableau" href={url} target="_blank" rel="noreferrer">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={url} width={2000} height={1414} alt="Le tableau du réveillon, avec les 18 suspects autour de la table" />
-      <span>Ouvrir le tableau en grand</span>
+      <span>Ouvrir le tableau en grand<span className="portrait-seul">, puis tourne ton téléphone</span></span>
     </a>
   )
 }
 
-/** Le compte à rebours ne démarre qu'une fois l'image chargée. L'aperçu n'est consommé qu'à ce moment-là. */
+/**
+ * Le compte à rebours ne démarre qu'une fois l'image chargée et le téléphone en paysage. L'aperçu n'est consommé qu'à ce moment-là.
+ * Si la rotation est verrouillée, l'image s'affiche couchée : il suffit de tourner le téléphone.
+ */
 function Apercu({ token, position, texte, agir, fermer }: { token: string; position: number; texte: string; agir: Agir; fermer: () => void }) {
   const [image, setImage] = useState<string | null>(null)
   const [erreur, setErreur] = useState<string | null>(null)
   const [reste, setReste] = useState(DUREE_APERCU)
+  const [pret, setPret] = useState(() => matchMedia(PAYSAGE).matches)
   const boite = useRef<HTMLDialogElement>(null)
 
   useEffect(() => { boite.current?.showModal() }, [])
+  useEffect(() => {
+    const m = matchMedia(PAYSAGE)
+    const tourne = () => { if (m.matches) setPret(true) }
+    tourne()
+    m.addEventListener('change', tourne)
+    return () => m.removeEventListener('change', tourne)
+  }, [])
   useEffect(() => {
     let url = '', actif = true
     fetch(`/api/joueur/${token}/image?indice=${position}`, { cache: 'no-store' })
@@ -167,34 +180,41 @@ function Apercu({ token, position, texte, agir, fermer }: { token: string; posit
         if (!r.ok) throw new Error((await r.json()).erreur)
         url = URL.createObjectURL(await r.blob())
         const i = new Image(); i.src = url; await i.decode()
-        if (!actif) return
-        setImage(url)
-        void agir({ action: 'apercu', position })
+        if (actif) setImage(url)
       })
       .catch(x => { if (actif) setErreur(x instanceof TypeError ? 'Pas de réseau. Ton aperçu est conservé.' : x.message) })
     return () => { actif = false; if (url) URL.revokeObjectURL(url) }
-  }, [token, position, agir])
+  }, [token, position])
   useEffect(() => {
-    if (!image) return
+    if (!image || !pret) return
+    void agir({ action: 'apercu', position })
     const fin = Date.now() + DUREE_APERCU * 1000
     const t = setInterval(() => {
       const r = Math.ceil((fin - Date.now()) / 1000)
       if (r <= 0) fermer(); else setReste(r)
     }, 200)
     return () => clearInterval(t)
-  }, [image, fermer])
+  }, [image, pret, position, agir, fermer])
 
   return (
     <dialog ref={boite} className="apercu" onClose={fermer}>
-      <p>{texte}</p>
-      {image ? (
-        <>
-          <div className="moities" role="img" aria-label="Les 18 suspects à table">
-            <div style={{ backgroundImage: `url(${image})` }} /><div style={{ backgroundImage: `url(${image})` }} />
+      {erreur ? <><p>{erreur}</p><button className="principal" onClick={fermer}>Fermer</button></>
+        : !pret ? (
+          <>
+            <svg className="tourner" viewBox="0 0 60 100" aria-hidden="true"><rect x="4" y="4" width="52" height="92" rx="9" /><path d="M24 86H36" /></svg>
+            <h2>Tourne ton téléphone</h2>
+            <p>Le tableau se regarde en paysage. Les {DUREE_APERCU} secondes démarrent dès que tu l’as tourné.</p>
+            <button className="principal" onClick={() => setPret(true)}>Mon écran ne tourne pas</button>
+            <button className="discret" onClick={fermer}>Plus tard</button>
+          </>
+        ) : image ? (
+          <div className="scene">
+            <p>{texte}</p>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={image} alt="Les 18 suspects à table" />
+            <p className="compte" aria-live="off">{reste}</p>
           </div>
-          <p className="compte" aria-live="off">{reste}</p>
-        </>
-      ) : erreur ? <><p>{erreur}</p><button className="principal" onClick={fermer}>Fermer</button></> : <p>Le tableau arrive…</p>}
+        ) : <p>Le tableau arrive…</p>}
     </dialog>
   )
 }

@@ -57,15 +57,15 @@ summary { cursor: pointer; min-height: 2.75rem; padding: .6rem 0; font-weight: 6
 .apercu[open] { display: grid; align-content: center; justify-items: center; gap: 1rem; }
 .apercu > p { padding: 0 1rem; font-weight: 600; }
 .apercu .principal { border-color: #fff; }
-/* Deux moitiés empilées à la verticale, côte à côte à l'horizontale : les visages gardent la même taille. */
-.moities { display: flex; flex-direction: column; gap: 6px; width: 100%; }
-.moities div { width: 100%; aspect-ratio: 1090 / 590; background-size: 200% 100%; background-position: 0 0; }
-.moities div + div { background-position: 100% 0; }
-.apercu .compte { font: 400 2.5rem/1 var(--slab); }
-@media (orientation: landscape) {
-  .moities { flex-direction: row; gap: 0; max-width: calc(65dvh * 3.69); }
-  .apercu .compte { font-size: 1.5rem; }
-}
+.apercu .discret { border-color: transparent; }
+.tourner { width: 4rem; fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; margin: 1.25rem; animation: tourner 2.4s ease-in-out infinite; }
+@keyframes tourner { 0%, 25% { transform: none; } 60%, 100% { transform: rotate(-90deg); } }
+.scene { position: absolute; top: 50%; left: 50%; width: 100vw; height: 100dvh; transform: translate(-50%, -50%); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: .5rem; padding: .75rem 0; font-weight: 600; }
+.scene img { width: 100%; height: 100%; object-fit: contain; }
+.scene .compte { font: 400 1.75rem/1 var(--slab); }
+/* Rotation verrouillée : la scène est couchée, à lire en tournant le téléphone vers la gauche. */
+@media (orientation: portrait) { .scene { width: 100dvh; height: 100vw; transform: translate(-50%, -50%) rotate(90deg); } }
+@media (orientation: landscape) { .portrait-seul { display: none; } }
 
 .tableau { display: grid; gap: .5rem; color: inherit; margin-bottom: 2rem; }
 .tableau img { height: auto; }
@@ -133,4 +133,4 @@ select, input[type='password'] { width: 100%; min-height: 3rem; padding: 0 .75re
 .planche p + p { margin-top: 2mm; }
 @page { size: A4; margin: 10mm; }
 @media print { body { background: #fff; } .cartes { padding: 0; } .cartes .ecran { display: none; } }
-@media (prefers-reduced-motion: reduce) { .coulure { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .coulure { transition: none; } .tourner { animation: none; transform: rotate(-90deg); } }

@@ -38,6 +38,7 @@ Un projet Supabase gratuit est mis en pause après une semaine de faible activit
 ## Le tableau de la Cène
 
 - Chaque indice visuel donne un seul aperçu de 10 secondes par joueur, sauf si l'arbitre le redonne. La durée est `DUREE_APERCU` dans `lib/regles.ts`.
+- L'aperçu se regarde en paysage : le joueur est invité à tourner son téléphone, et les 10 secondes ne démarrent qu'ensuite.
 - Les images sont dans `prive/`, jamais dans `public/` : sinon leur adresse suffirait pour les revoir.
 - Le tableau est affiché en permanence à partir du procès.
 
